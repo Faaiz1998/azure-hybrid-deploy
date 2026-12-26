@@ -1,3 +1,4 @@
+@Library('hybrid') _
 pipeline {
   agent any
   parameters { booleanParam(name: 'SIMULATE_FAILURE', defaultValue: false, description: 'Test rollback') }
@@ -26,13 +27,7 @@ pipeline {
     }
     stage('Publish') {
       steps {
-        withCredentials([
-          usernamePassword(credentialsId: 'azure-sp', usernameVariable: 'AZ_ID', passwordVariable: 'AZ_SECRET'),
-          string(credentialsId: 'azure-tenant', variable: 'AZ_TENANT')
-        ]) {
-          sh 'az login --service-principal -u "$AZ_ID" -p "$AZ_SECRET" --tenant "$AZ_TENANT" --allow-no-subscriptions -o none'
-          sh 'az storage blob upload --auth-mode login --account-name "$ACCOUNT" -c artifacts -f "app-$VERSION.tar.gz" -n "app-$VERSION.tar.gz" -o none'
-        }
+        publishArtifact(env.ACCOUNT, "app-${env.VERSION}.tar.gz")
       }
     }
     stage('Deploy') {
