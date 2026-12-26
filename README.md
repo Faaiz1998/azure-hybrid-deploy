@@ -1,6 +1,6 @@
 # Azure Hybrid Deployment (personal project)
 
-Jenkins builds a small web app, stores each version in Azure Storage and deploys it to a Linux (Nginx) and a Windows (IIS) server behind a load balancer. A failed health check rolls that server back.
+Jenkins builds a small web app, stores each version in Azure Storage and deploys it to a Linux (Nginx) and a Windows (IIS) server behind a load balancer. A failed health check rolls that server back. The build and deploy is also implemented as an **Azure DevOps** pipeline.
 
 ## Architecture
 
@@ -27,6 +27,7 @@ flowchart LR
 | `terraform/` | Network, VMs, load balancer, storage, Key Vault, alert, logs, budget. Remote state in Azure |
 | `Jenkinsfile`, `vars/`, `jenkins/` | Pipeline, shared library, Jenkins image |
 | `scripts/` | Server setup, deploy with rollback, TLS, Key Vault, backup and restore |
+| `azure-pipelines.yml` | The same build and deploy in Azure DevOps |
 | `app/` | The web page and health file |
 
 ## Pipeline
