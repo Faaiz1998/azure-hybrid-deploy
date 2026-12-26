@@ -53,3 +53,14 @@ resource "azurerm_lb_rule" "http" {
 output "site" {
   value = azurerm_public_ip.lb.fqdn
 }
+
+resource "azurerm_lb_rule" "https" {
+  name                           = "https"
+  loadbalancer_id                = azurerm_lb.web.id
+  protocol                       = "Tcp"
+  frontend_port                  = 443
+  backend_port                   = 443
+  frontend_ip_configuration_name = "public"
+  backend_address_pool_ids       = [azurerm_lb_backend_address_pool.web.id]
+  probe_id                       = azurerm_lb_probe.health.id
+}
