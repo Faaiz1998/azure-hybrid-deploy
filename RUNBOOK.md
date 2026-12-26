@@ -32,3 +32,4 @@
 | Terraform: missing `principal_id` | VM identities did not exist yet | Apply the VMs with `-target`, then apply all |
 | `docker: Input/output error` | Docker Desktop stopped or still starting | Start it and retry |
 | `git pull` disconnected after a merge | Passing SSH error | Pull again |
+| Azure DevOps: `Permission denied (publickey)` | `ssh-askpass` missing on the agent, so the key was never loaded | Load the key in the deploy step with a temporary askpass script |

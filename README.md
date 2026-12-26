@@ -33,6 +33,8 @@ flowchart LR
 
 Build → Test → Package → Publish → Deploy. Builds are started manually. `SIMULATE_FAILURE` tests the rollback.
 
+The same build and deploy also runs in **Azure DevOps** (`azure-pipelines.yml`) on a self-hosted agent. That version keeps the package as a pipeline artifact and has no failure switch.
+
 ## Security
 
 - Ports 22, 80 and 443 are open only to one IP
@@ -57,6 +59,7 @@ VM IPs, the storage account name and the state settings are specific to my deplo
 ![Pipeline](docs/images/pipeline.png)
 ![Versioned packages](docs/images/artifacts.png)
 ![Rollback](docs/images/rollback.png)
+![Azure DevOps deploy](docs/images/azure-devops.png)
 ![Load balancing](docs/images/lb-mixed.png)
 ![Failover](docs/images/failover.png)
 ![HTTPS](docs/images/https.png)
