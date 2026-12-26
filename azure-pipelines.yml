@@ -1,0 +1,25 @@
+trigger: none
+
+pool:
+  name: Default
+
+variables:
+  VERSION: 2.0.$(Build.BuildId)
+
+steps:
+  - script: |
+      rm -rf build && mkdir build
+      cp app/health.txt build/
+      sed "s/__VERSION__/$VERSION/" app/index.html > build/index.html
+    displayName: Build
+
+  - script: |
+      grep -q "version $VERSION<" build/index.html
+      grep -qx ok build/health.txt
+    displayName: Test
+
+  - script: tar -czf "$(Build.ArtifactStagingDirectory)/app-$VERSION.tar.gz" -C build .
+    displayName: Package
+
+  - publish: $(Build.ArtifactStagingDirectory)
+    artifact: app
