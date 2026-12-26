@@ -23,3 +23,28 @@ steps:
 
   - publish: $(Build.ArtifactStagingDirectory)
     artifact: app
+
+  - task: InstallSSHKey@0
+    inputs:
+      sshKeySecureFile: azure-hybrid
+      sshPassphrase: $(SSH_PASSPHRASE)
+      sshPublicKey: ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC791e0Bw8ElmtDgb9JXDoNKUB/U+Qpv1sq90nw6sbXhfVrXQf6qYyKEhNKRVROTUB3/GHOP6SpUD3Jm+DsGfC0TqGJ3GUrotmtzWInHt0NEmaGWyMyBBplyVgXPENQBu5L+DEEhgcQMCvK75Qh5Jbi69dGXQhHbPMF3ejHqgZFtZSwiD+Zf86yZrUlC+PyB26u9sXALuq1OCC7SBHC4u3tBXbg0m12idCk2z+MCYlCmzy5gREPhD8esaciJy02P2tuXz3nWLfKjQeai7le4vMDT83j5vkn9YMI2VacqehXFs0Kcl/1xJDk7f49NrVPv76Ha8iYYT1QjzHfc/xDhameOUT2pl/jtiZPCMW4JDwWVNvHskLpQZvlrA+ziZbOed9IusQGnY+Kz3a2jALLWdy+AqgR6VSXvt+mJGBHz+XWutAsa+AOvuqIKYEXvEyIIhPpFyRbMFaZfauQRwu6BEDANc6e2MwpMzhrWUTOr0AMJTSRsJe3Pk0p9Rggu+IEOWsc6hLovy4jGYM/lgRA5+/MjeynXcwuogXqC1BIDrFM6uOfVJ+5Aa4Lgjwqo2owpqLZds1zy3S38A2jotjVNyjR5HcPr7sDz4s0tHnGpyNBmXcC9LnA11L80SydM4EVWQDmN9nuAzzFbK4phZIGyBgO+GRX26SkP2RJWK3ZrZCZzw== faaiz1998@LAPTOP-MUE2L0EU
+      knownHostsEntry: |
+        |1|v8NoGd6oOz33ePpxO6kSqCtZiEE=|WjH4M/Tf1evH06bB2KZ1MyJA7C8= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH4vm8YGJcM2z7g8t1D/A+CyFlNXoPKlifseNyL0Mm/H
+        |1|+MhR2xOyoUj/YphtY0NE6vKlXMo=|HJepK6njxcUyr8Sp9tFYymFazSA= ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC3Mb7UExUBPcDix0aubAdcw5T5KNiBy8YRW7LwvXNCQCY4jjlcyoQN81uEzcbSmQrS3IbAmzGiNrRuZLcXOpA8EOZ0XsZYCz9az0gndyJpldvJQYGxQPG8iKinsQRSCdO90oXpk2NzXoIVjlARZTktwcExued5XD49FaiFNWq/waYrNZnYthnt8SAnDh2HK9O9gmvAVLvqvqhDBRi8vhTINAwUFfbGQvu4e/1EebmtbALjtShiCx8kc5J0o/HDFnE7mSojPZnrFV1D8b0euOW4lMSZg/3DA2zN0iFFoVtRp6MgB27xWF2jx5dsW5IM8S8I97PoL4txuURGcmiT5fit8dQMUUYaZS2mZAMsq9uWvqZjZCXdBGsI134SBgUaPRZ2JAj3N8Ao0VK7edqmfiow1cwnOWErvxU6JEcyxNeiK83cW0cyhTvcqF+M9uWAaKzGf7KrVp/8V6kvHjdEUYysfoxZcChX7cvhl1dMgKU3mABnhLFFNLx4i/KW+XUom0k=
+        |1|HfhrlNljJIs+Dxvfhy9fzDxYrEg=|THDUtyznfZWgwb8G2WKl3sCQ9HA= ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBKrE4AG8b+Hx70Hj6ouVeOK4WnuaqUF9xXnG3GGUx4h92wcXgi3V0kAAoa08TOUvApJYQTClpZXJ2y+5Knev0wM=
+        |1|1DxdmyuE0l255Q8GcuwMsmIokXw=|yaNlb8bI6ltC/sl/fYVfF9KV+Bo= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC15Dvhyr4Nk05t5crnmd7Tx9bDHzCPXXn22cnGAZIc4
+        |1|kcu6LJOGS/iC5La+z0keSacGglo=|lsee7NVXoA1Sw6e+q6RY55n+qbg= ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBFIQT7gCd0LCvAS+huEvwXD42ViaO/4vJVCO9yUNRqSjUhFOB2kfe4P0C8kVW1yjp/tiSIqEZXV5mx8nR0dutEI=
+
+  - script: |
+      set -e
+      PKG="$(Build.ArtifactStagingDirectory)/app-$VERSION.tar.gz"
+      L=azureuser@20.235.24.114
+      W=azureuser@20.235.22.117
+      scp "$PKG" $L:app.tar.gz
+      scp scripts/deploy-linux.sh $L:
+      ssh $L "bash deploy-linux.sh app.tar.gz $VERSION"
+      scp "$PKG" $W:app.tar.gz
+      scp scripts/deploy-windows.ps1 $W:
+      ssh $W "powershell -ExecutionPolicy Bypass -File deploy-windows.ps1 -Package app.tar.gz -Version $VERSION"
+    displayName: Deploy
