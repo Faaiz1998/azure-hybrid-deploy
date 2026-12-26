@@ -27,10 +27,14 @@ resource "azurerm_network_interface" "vm" {
 }
 
 resource "azurerm_linux_virtual_machine" "linux" {
-  name                  = "vm-linux"
-  location              = var.location
-  resource_group_name   = azurerm_resource_group.app.name
-  size                  = local.vm_size
+  name                = "vm-linux"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.app.name
+  size                = local.vm_size
+
+  identity {
+    type = "SystemAssigned"
+  }
   admin_username        = "azureuser"
   network_interface_ids = [azurerm_network_interface.vm["linux"].id]
 
@@ -61,10 +65,14 @@ resource "random_password" "win" {
 }
 
 resource "azurerm_windows_virtual_machine" "win" {
-  name                  = "vm-win"
-  location              = var.location
-  resource_group_name   = azurerm_resource_group.app.name
-  size                  = local.vm_size
+  name                = "vm-win"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.app.name
+  size                = local.vm_size
+
+  identity {
+    type = "SystemAssigned"
+  }
   admin_username        = "azureuser"
   admin_password        = random_password.win.result
   network_interface_ids = [azurerm_network_interface.vm["win"].id]
